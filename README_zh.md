@@ -85,7 +85,7 @@ flowchart TD
 8. **`sglang.flash[vision,single-step]`**（`sglang_tpu/kernels/flash_attention.py`）：
    * **通过**：单步稠密 Vision FlashAttention 全部 10 项 Level A + Level D（$\varepsilon = 0.00847 \le 0.01$）义务。
 9. **`sglang.flash[causal,multi-block]`**（`sglang_tpu/kernels/flash_attention.py`）：
-   * **通过**：多块因果 FlashAttention 全部 22 项 Level A + Level C + Level D（$\varepsilon = 0.00442 \le 0.01$）义务。
+   * **通过**：多块因果 FlashAttention 全部 22 项 Level A + Level C + Level D（$\varepsilon = 0.008435 \le 0.01$）义务。
 10. **`sglang.flash[causal,ab,q_len=200]`**（`sglang_tpu/kernels/flash_attention.py`）：
     * **缺陷 3（`FAILED: in-bounds[ab]`）**：开启因果掩码并传入注意力偏置 `ab` 时，若 `q_len` 不能被 `block_q` 整除（如 `q_len = 200, block_q = 128`，`ab` 有 $\lceil 200/128 \rceil = 2$ 个 query 块），`ab_index_map` 使用整除 `q_seq_len // block_q` 判断末块，导致上三角跳过步（`grid = [0, 0, 1, 2]`）将 `next_i` 递增到 `2`，产生越界块索引 `(0, 0, 2, 0)`，在 TPU v7x 实机上触发 core halt。
 11. **`sglang.flash[causal,block_q=129]`**（`sglang_tpu/kernels/flash_attention.py`）：

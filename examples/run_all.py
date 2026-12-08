@@ -195,7 +195,7 @@ def main():
     spec_mb = K.sglang_flash(causal=True, q_len=512, kv_len=512, block_q=128, block_k_major=128, block_k=128)
     dc_mb = dtype_chain(extract(spec_mb["fn"], *spec_mb["args"], name="x")[0])
     sh_mb = AttnShape(n_kv=512, head_dim=128, q_abs=Fr(1), k_abs=Fr(1), v_abs=Fr(1), scale=Fr(1, 8),
-                      p_cast="float32", out_dtype="bfloat16")
+                      p_cast="bfloat16" if dc_mb["f32_to_bf16"] else "float32", out_dtype="bfloat16")
     r_mb = online_normalized(sh_mb, em, n_blocks=4, block=128)
     d_rows.append(dict(
         kernel="sglang.flash[causal,multi-block]",
