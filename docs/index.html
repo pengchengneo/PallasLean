@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PallasLean — Formal Verification of JAX Pallas TPU Kernels in Lean 4 &amp; Z3</title>
+  <meta name="description" content="PallasLean is an open-source formal verification toolkit for production JAX Pallas TPU kernels (TPU v7x / v6e) using Lean 4, Z3, SymPy, and Mosaic MLIR. Verifies pipeline safety, causal skipping, online softmax, grouped matmul, and TPU FTZ floating-point error bounds.">
+  <meta name="keywords" content="PallasLean, formal verification, JAX, Pallas, TPU, TPU v7x, TPU v6e, Lean 4, Z3, SMT, Mosaic MLIR, XLA, kernel verification, FlashAttention, MaxText, SGLang">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://pengchengneo.github.io/PallasLean/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PallasLean — Formal Verification of JAX Pallas TPU Kernels in Lean 4">
+  <meta property="og:description" content="Four-level formal verification (Lean 4 + Z3 + SymPy + Mosaic MLIR / LLO) for unmodified production JAX Pallas TPU kernels in MaxText and SGLang.">
+  <meta property="og:url" content="https://pengchengneo.github.io/PallasLean/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PallasLean — Formal Verification of JAX Pallas TPU Kernels in Lean 4">
+  <meta name="twitter:description" content="Machine-checked Lean 4 certificates and Z3 pipeline/DMA verification for production JAX Pallas TPU kernels.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "PallasLean",
+    "alternateName": ["pallaslean", "PallasLean TPU Verifier"],
+    "description": "Formal verification toolkit for production JAX Pallas TPU kernels in Lean 4, Z3, SymPy, and Mosaic MLIR (TPU v7x / v6e).",
+    "codeRepository": "https://github.com/pengchengneo/PallasLean",
+    "url": "https://pengchengneo.github.io/PallasLean/",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "programmingLanguage": ["Lean 4", "Python", "MLIR"],
+    "runtimePlatform": ["Google Cloud TPU v7x", "Google Cloud TPU v6e", "JAX", "XLA"],
+    "keywords": [
+      "formal verification",
+      "Lean 4",
+      "JAX",
+      "Pallas",
+      "TPU",
+      "Mosaic MLIR",
+      "Z3",
+      "kernel verification",
+      "FlashAttention"
+    ],
+    "version": "0.1.0",
+    "author": {
+      "@type": "Person",
+      "name": "pengchengneo",
+      "url": "https://github.com/pengchengneo"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #E5E7EB;
+      --bg: #FFFFFF;
+      --surface: #F9FAFB;
+      --accent: #1D4ED8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0 0 20px;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    h2 {
+      font-size: 1.3rem;
+      margin: 36px 0 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    p, li { color: var(--ink); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface); }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>PallasLean</h1>
+      <p class="subtitle">
+        Formal verification of production JAX Pallas TPU kernels (TPU v7x / v6e) in Lean 4, Z3, SymPy, and Mosaic MLIR.
+      </p>
+      <div class="links">
+        <a class="btn btn-primary" href="https://github.com/pengchengneo/PallasLean">GitHub Repository</a>
+        <a class="btn" href="https://github.com/pengchengneo/PallasLean/blob/main/README_zh.md">中文文档</a>
+        <a class="btn" href="https://github.com/pengchengneo/PallasLean/blob/main/REPORT.md">Verification Report</a>
+        <a class="btn" href="https://github.com/pengchengneo/PallasLean/blob/main/PallasLean/Certificates.lean">Lean 4 Certificates</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Overview</h2>
+      <p>
+        <strong>PallasLean</strong> brings TensorLean-style formal verification from GPU PTX to
+        <strong>Google Cloud TPU Pallas / Mosaic kernels</strong>. Given an unmodified production
+        JAX/Pallas kernel from <code>maxtext</code>, <code>sglang-jax</code>, <code>sglang-torchtpu</code>,
+        or <code>tpu-inference</code> together with a 5-tuple Tensor-Level Specification, PallasLean
+        extracts the traced <code>pallas_call</code> Jaxpr and lowered TPU Mosaic MLIR, verifies
+        memory safety, algebraic equivalence, and floating-point round-off bounds, compiles offline
+        to TPU Final LLO via <code>libtpu</code>, and emits machine-checked Lean 4 certificates
+        with zero <code>sorry</code>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Four-Level Verification Architecture</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Engine</th>
+            <th>Verified Properties</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Level A</strong></td>
+            <td>Z3 SMT + Mosaic MLIR</td>
+            <td>Index bounds, prefetch bounds, parallel grid races, Pallas output-buffer no-reload rule (<code>init-at-start</code>, <code>no-midrun-reset</code>, <code>contiguity</code>, <code>write-at-end</code>), termination, and VMEM budget (64 MiB on TPU v7x).</td>
+          </tr>
+          <tr>
+            <td><strong>Level B</strong></td>
+            <td>Lean 4 (<code>PallasLean/*.lean</code>)</td>
+            <td>Machine-checked theories for <code>Spec</code>, <code>Pipeline</code>, <code>CausalSkip</code> (8-divisible sublane soundness), <code>Recurrence</code>, <code>OnlineSoftmax</code>, <code>RoPERMSNorm</code>, <code>GroupedMM</code>, and <code>Rounding</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Level C</strong></td>
+            <td>SymPy + Z3</td>
+            <td>Algebraic equivalence of online-softmax semiring recurrences <code>(m, l, acc)</code>, score/mask formulations, causal/ragged tile skipping, RMSNorm+RoPE, and grouped matmul steps.</td>
+          </tr>
+          <tr>
+            <td><strong>Level D</strong></td>
+            <td>Exact Rational Round-off</td>
+            <td>TPU v7x FTZ subnormal arithmetic (<code>2^-126</code>), 256-deep MXU and 128-lane VPU reduction trees (<code>STree.err_bound</code>), and EUP <code>exp</code>/<code>rsqrt</code> error bounds.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Real Bugs Found in Production TPU Kernels</h2>
+      <ul>
+        <li><strong>MaxText <code>ragged_mqa</code></strong>: negative block index <code>-1</code> when the final batch element has <code>lengths[b] &lt; block_size</code>.</li>
+        <li><strong>MaxText <code>megablox_gmm</code></strong>: read-before-write on uninitialized output VMEM when <code>existing_out=None</code>, leaking stale VMEM across tiles.</li>
+        <li><strong>SGLang <code>flash_attention</code> (attention bias)</strong>: out-of-bounds speculative <code>ab_index_map</code> block index when <code>q_len</code> is not a multiple of <code>block_q</code>.</li>
+        <li><strong>SGLang <code>flash_attention</code> (<code>block_q=129</code>)</strong>: unsound causal tile skip under non-8-multiple block size, dropping diagonal attention entries.</li>
+        <li><strong>SGLang-JAX <code>megablox_gmm</code></strong>: mid-run output reset across quantization blocks (<code>b_i &gt;= 1</code>) silently overwriting prior block accumulation, plus a hardcoded <code>input_output_aliases</code> index bug.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Quick Start</h2>
+      <pre><code>git clone https://github.com/pengchengneo/PallasLean.git
+cd PallasLean
+
+# Build all Lean 4 theories and machine-checked proof certificates
+lake build
+
+# Run the full verification suite
+.venv/bin/python examples/run_all.py</code></pre>
+    </section>
+
+    <footer>
+      Licensed under <a href="https://github.com/pengchengneo/PallasLean/blob/main/LICENSE">Apache-2.0</a>.
+      Source code: <a href="https://github.com/pengchengneo/PallasLean">github.com/pengchengneo/PallasLean</a>.
+    </footer>
+  </main>
+</body>
+</html>
