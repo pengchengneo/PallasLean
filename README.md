@@ -85,7 +85,7 @@ Running `.venv/bin/python examples/run_all.py` verifies **14 production kernel i
 8. **`sglang.flash[vision,single-step]`** (`sglang_tpu/kernels/flash_attention.py`):
    * **PROVED**: All 10 Level A + Level D ($\varepsilon = 0.00847 \le 0.01$) obligations for dense vision single-step FlashAttention.
 9. **`sglang.flash[causal,multi-block]`** (`sglang_tpu/kernels/flash_attention.py`):
-   * **PROVED**: All 22 Level A + Level C + Level D ($\varepsilon = 0.00442 \le 0.01$) obligations for multi-block causal FlashAttention.
+   * **PROVED**: All 22 Level A + Level C + Level D ($\varepsilon = 0.008435 \le 0.01$) obligations for multi-block causal FlashAttention.
 10. **`sglang.flash[causal,ab,q_len=200]`** (`sglang_tpu/kernels/flash_attention.py`):
     * **BUG 3 (`FAILED: in-bounds[ab]`)**: When attention bias `ab` is used with causal masking and `q_len` is not a multiple of `block_q` (`q_len = 200, block_q = 128`, so `ab` has $\lceil 200/128 \rceil = 2$ query blocks), `ab_index_map` Speculatively advances to `next_i = i + 1 = 2` on the skipped upper-triangular step `(grid = [0, 0, 1, 2])`, producing block index `(0, 0, 2, 0)` outside `ab`'s `[1, 2, 2, 4]` block bounds.
 11. **`sglang.flash[causal,block_q=129]`** (`sglang_tpu/kernels/flash_attention.py`):

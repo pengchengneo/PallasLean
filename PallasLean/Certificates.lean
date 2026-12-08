@@ -77,10 +77,10 @@ theorem tol_cert_sglang_flash_vision_single_step {kf kr km spec : ℝ}
   have htri := triangle hr hm ha
   linarith
 
-/-- `sglang.flash[causal,multi-block]`: outward-rounded round-off bound `4511517/1000000000` (≈ 0.004512)
+/-- `sglang.flash[causal,multi-block]`: outward-rounded round-off bound `8435389/1000000000` (≈ 0.008435)
 satisfies the specification tolerance `1/100` (≈ 0.01) via `PallasLean.triangle`. -/
 theorem tol_cert_sglang_flash_causal_multi_block {kf kr km spec : ℝ}
-    (hr : |kf - kr| ≤ (4511517 : ℝ) / 1000000000)
+    (hr : |kf - kr| ≤ (8435389 : ℝ) / 1000000000)
     (hm : |kr - km| ≤ 0)
     (ha : km = spec) :
     |kf - spec| ≤ (1 : ℝ) / 100 := by

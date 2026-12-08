@@ -102,26 +102,31 @@ def softmax_then_pv(sh: AttnShape, em: ExpModel) -> dict:
 
 
 def online_normalized(sh: AttnShape, em: ExpModel, n_blocks: int, block: int) -> dict:
-    """maxtext ragged: per block s = exp(qk - m_c), l_c = sum s, oc = s @ v (f32),
-    m' = max, alpha = exp(m - m'), beta = exp(m_c - m'), l' = alpha l + beta l_c,
-    o' = (l alpha o + beta oc) / l'. Every accumulated weight is a positive term,
-    so track one relative perturbation per weight: (1 + c)^steps."""
+    """Multi-block online softmax: per block s = exp(qk - m_c), l_c = sum s (f32),
+    oc = cast(s, p_cast) @ v (f32 acc), m' = max, alpha = exp(m - m'), beta = exp(m_c - m'),
+    l' = alpha l + beta l_c, o' = (l alpha o + beta oc) / l'.
+    Denominator weights stay in f32 (rho_L), while numerator PV weights incur the
+    additional `sh.p_cast` rounding (e.g. f32 -> bf16, u = 2^-8) when `sh.p_cast != "float32"`."""
     e_s, s_abs = _score_err(sh)
     u32 = U["float32"]
     rho_p = exp_rel(2 * e_s + rnd(2 * s_abs), em)
+    rho_p_U = (1 + rho_p) * (1 + U[sh.p_cast]) - 1 if sh.p_cast != "float32" else rho_p
     # alpha / beta: exp of a difference of two exact maxima, rounded once
     rho_ab = exp_rel(rnd(2 * s_abs), em)
-    # a weight entering at block k: exp, (x v leaf product), x beta, then per later
-    # step x alpha, x l (o*l), x o-update add, / l': 5 f32 roundings + alpha
+    # a weight entering at block k: exp (+ optional p_cast on numerator), (x v leaf product),
+    # x beta, then per later step x alpha, x l (o*l), x o-update add, / l': 5 f32 roundings + alpha
     per_step = (1 + rho_ab) * (1 + u32) ** 5 - 1
-    first = (1 + rho_p) * (1 + rho_ab) * (1 + u32) ** 2 - 1
-    rho_wt = (1 + first) * (1 + per_step) ** (n_blocks - 1) - 1
-    rho_U = _rel_sum(block, rho_wt) + n_blocks * u32  # block sums, then n_blocks adds
-    rho_L = _rel_sum(block, rho_wt) + n_blocks * u32
+    first_L = (1 + rho_p) * (1 + rho_ab) * (1 + u32) ** 2 - 1
+    first_U = (1 + rho_p_U) * (1 + rho_ab) * (1 + u32) ** 2 - 1
+    rho_wt_L = (1 + first_L) * (1 + per_step) ** (n_blocks - 1) - 1
+    rho_wt_U = (1 + first_U) * (1 + per_step) ** (n_blocks - 1) - 1
+    rho_U = _rel_sum(block, rho_wt_U) + n_blocks * u32  # block sums, then n_blocks adds
+    rho_L = _rel_sum(block, rho_wt_L) + n_blocks * u32
     e_o = (rho_U + rho_L) * sh.v_abs / (1 - rho_L)
     e_out = e_o + (rnd(sh.v_abs + e_o, sh.out_dtype) if sh.out_dtype != "float32" else 0)
     return {"eps_abs": e_out, "eps_rel_V": e_out / sh.v_abs,
-            "terms": {"score_abs": e_s, "rho_p": rho_p, "rho_ab": rho_ab, "rho_wt": rho_wt}}
+            "terms": {"score_abs": e_s, "rho_p": rho_p, "rho_p_U": rho_p_U,
+                      "rho_ab": rho_ab, "rho_wt_L": rho_wt_L, "rho_wt_U": rho_wt_U}}
 
 
 def dtype_chain(model) -> dict:
