@@ -1,6 +1,7 @@
 name = "pallaslean"
 version = "0.1.0"
-keywords = ["math"]
+description = "Formal verification of JAX Pallas TPU kernels in Lean 4, Z3, and Mosaic MLIR (TPU v7x / v6e)"
+keywords = ["formal-verification", "tpu", "jax", "pallas", "mlir", "mosaic", "z3", "kernel-verification"]
 defaultTargets = ["PallasLean"]
 
 [leanOptions]

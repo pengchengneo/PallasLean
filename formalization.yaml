@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "PallasLean"
+  description: >-
+    Formal verification library and proof certificates in Lean 4 for production
+    JAX Pallas TPU kernels (pipeline output-buffer rules, 8x128 sublane causal
+    skipping, online softmax, RoPE+RMSNorm, grouped matmul, and TPU FTZ
+    floating-point round-off bounds).
+  authors:
+    - "pengchengneo"
+  license: "Apache-2.0"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+status:
+  scope: >-
+    Lean 4 formalization of TPU Pallas pipeline invariants, causal tile skip
+    soundness, semiring/online-softmax recurrences, grouped matmul, RoPE+RMSNorm,
+    and TPU v7x FTZ reduction-tree round-off bounds with generated proof certificates.
+  sorry_count: 0
+  sorry_in_definitions: 0

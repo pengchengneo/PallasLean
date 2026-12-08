@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "PallasLean: Formal Verification of Production TPU Kernels in Lean 4"
+message: "If you use PallasLean in your research or engineering work, please cite this repository."
+type: software
+authors:
+  - alias: "pengchengneo"
+    name-particle: ""
+    family-names: "pengchengneo"
+repository-code: "https://github.com/pengchengneo/PallasLean"
+url: "https://pengchengneo.github.io/PallasLean/"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-08"
+abstract: >-
+  PallasLean is a four-level formal verification toolkit for production JAX Pallas
+  TPU kernels (TPU v7x / v6e) built on Lean 4, Z3, SymPy, and Mosaic MLIR. It verifies
+  pipeline and DMA memory safety, algebraic recurrence equivalence, and hardware
+  round-off error bounds, and emits machine-checked Lean 4 proof certificates.
+keywords:
+  - formal-verification
+  - lean4
+  - jax
+  - pallas
+  - tpu
+  - mosaic
+  - mlir
+  - xla
+  - z3
+  - smt
+  - kernel-verification
+  - flash-attention
